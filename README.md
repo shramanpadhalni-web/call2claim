@@ -49,6 +49,8 @@ The defence isn't a sentence in a prompt.
 - **What a model says can only bring in a person.** It can't make a claim cheaper, dearer or faster.
 - **A quote from the policy must stand there word for word.** Code looks it up.
 
+**Compared line by line with the [OWASP Top 10 for agents, LLM applications and MCP](docs/standards.md),** zero trust and others: what is held, what only partly, and what is open.
+
 ## How it works
 
 ![Architecture](docs/diagrams/architecture.svg)
