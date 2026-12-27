@@ -10,7 +10,7 @@ Maya, who says that she is a computer, does the talking. Behind her a team of AI
 
 `Rust` `Python` `MCP` `A2A` `Google ADK` `Gemma` `Ollama` `Whisper` `Smart Turn` `Qwen3-TTS` `Genesys AudioHook protocol` `WebSocket` `PostgreSQL` `Docker`
 
-[A call](#a-call) · [Can it be talked into paying?](#can-it-be-talked-into-paying) · [Agents](#the-agents) · [Tech stack](#tech-stack) · [Numbers](#numbers) · [Status](#status) · [Architecture](docs/architecture.md) · [Decisions](docs/decisions.md) · [Security](docs/security.md) · [Tests](docs/testing.md) · [Risks](docs/risks.md)
+[A call](#a-call) · [Can it be talked into paying?](#can-it-be-talked-into-paying) · [Agents](#the-agents) · [Tech stack](#tech-stack) · [Why Rust, why Python](#why-rust-and-why-python) · [Numbers](#numbers) · [Status](#status) · [Architecture](docs/architecture.md) · [Decisions](docs/decisions.md) · [Security](docs/security.md) · [Tests](docs/testing.md) · [Risks](docs/risks.md)
 
 > The insurer, the customers and the prices are invented. The callers in the film and in the tests are computer voices. What isn't proven yet is [listed below](#status).
 
@@ -87,6 +87,24 @@ If nothing is odd, the payment is prepared and waits for a person's OK. If anyth
 | Operations | **Docker Compose** | everything on one computer | tested |
 
 Everything runs on one laptop with a graphics card. No sound and no word leaves it.
+
+## Why Rust, and why Python
+
+| Part | Language | The technical reason |
+|---|---|---|
+| **Edge**, the program a call reaches first | **Rust** | Sound arrives every 20 ms for each call, and the work on it has to be done before the next piece. That needs a steady worst case, not a good average. Tokio spreads the calls over all cores, and no garbage collector or interpreter lock can hold up all of them at once. Turn-taking is a state machine, and the compiler checks that no state is forgotten |
+| **Agents, MCP servers, speech** | **Python** | Google ADK, MCP and the speech models are Python libraries. These parts wait for a model or a database, for tens to hundreds of milliseconds, so a faster language would hardly be noticed |
+
+**Measured,** the same sound work in both, on two cores. Python uses numpy, so its inner loops are C too:
+
+| | Rust | Python |
+|---|---|---|
+| Work for one piece of sound | 1.3 µs | 15 µs |
+| 400 calls: 99 of 100 pieces done within | 2 ms | 1.4 ms |
+| 1,000 calls: 99 of 100 pieces done within | 2 ms | 44 to 52 ms |
+| 1,000 calls: pieces that came too late | none | 6 to 7% |
+
+**Two honest remarks.** For the 20 calls that one edge takes today, Python would be quick enough. Rust gives room, and the edge needs about 11 MB of memory when idle. And my first Rust version was *slower* than Python: 23 µs, because it worked out the same filter again for every sample. The measurement found it, not the language.
 
 ## Numbers
 

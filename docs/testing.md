@@ -5,7 +5,7 @@
 | Unit | the rules of the talk, goodbyes, times like "yesterday at half past five", quotes, the rules of the claim desk, sound and protocol |
 | Integration | servers with real logins and a real database, the agents with their real model, the other company's agent |
 | System | whole calls with real sound through the finished service |
-| Load | not there yet |
+| Load | only the sound work of the edge, [up to 1,000 calls](../README.md#why-rust-and-why-python). Whole calls: not there yet |
 
 ## The test caller
 
@@ -33,6 +33,7 @@ A green test can still be a stiff talk. So each call is also read as text.
 
 - After an interruption, the broken-off sentence could keep the voice locked. 20 seconds later the call ended with a person. Now the next sentence starts after 0.23 s, 12 times out of 12.
 - The caller said "thank you, bye" while Maya began her own goodbye, and the line stayed open in silence. Now a farewell lets her finish, and "oh wait, one more thing" opens the talk again.
+- The sound filter in Rust was slower than the same in Python, because it worked out its weights for every sample. Now it is 11 times as fast as Python.
 - A cough threw the answer away, and the call went silent.
 - The model asked again whether anybody was hurt, and took the worried answer for a yes. A claim ended with a person for no reason.
 - The desk saw only the hundred oldest claims, so new ones waited forever.
